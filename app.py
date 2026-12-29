@@ -72,6 +72,12 @@ def degistir(sql, parametreler=()):
                      "Kayıt veritabanı kuralları tarafından reddedildi.")
         flash(mesaj, "hata")
         return None
+    except pyodbc.ProgrammingError as hata:
+        # SQL Server 2628/8152: "String or binary data would be truncated" (alan uzunluğu aşıldı).
+        if "2628" in str(hata) or "8152" in str(hata):
+            flash("Girilen değer izin verilen uzunluğu aşıyor.", "hata")
+            return None
+        raise
 
 
 def aktif_kullanici():
@@ -166,6 +172,8 @@ def musteri_cihazlar(k):
         seri_no = request.form.get("seri_no", "").strip()
         if not (marka and model and seri_no):
             flash("Marka, model ve seri numarası boş bırakılamaz.", "hata")
+        elif max(len(marka), len(model), len(seri_no)) > 50:  # schema.sql: NVARCHAR(50)/VARCHAR(50)
+            flash("Marka, model ve seri numarası en fazla 50 karakter olabilir.", "hata")
         elif degistir(
             "INSERT INTO cihaz (musteri_id, tur, marka, model, seri_no) VALUES (?, ?, ?, ?, ?)",
             (k["id"], tur, marka, model, seri_no),
@@ -194,6 +202,8 @@ def musteri_talepler(k):
         ariza = request.form.get("ariza_aciklamasi", "").strip()
         if not ariza:
             flash("Arıza açıklaması boş bırakılamaz.", "hata")
+        elif len(ariza) > 500:  # schema.sql: NVARCHAR(500)
+            flash("Arıza açıklaması en fazla 500 karakter olabilir.", "hata")
         else:
             # Cihaz bu müşteriye ait değilse INSERT hiçbir satır eklemez.
             etkilenen = degistir(
@@ -305,12 +315,14 @@ def teknisyen_teklif(k, talep_id):
     taslak = {"talep_id": talep_id, "tutar": tutar_metni, "aciklama": aciklama}
     try:
         tutar = Decimal(tutar_metni.replace(",", "."))
+        if not tutar.is_finite():  # Decimal("NaN") ve Decimal("Infinity") de sayı kabul edilir.
+            raise InvalidOperation
     except InvalidOperation:
         flash("Teklif tutarı sayı olmalıdır.", "hata")
         session["teklif_taslak"] = taslak
         return redirect(url_for("teknisyen_talepler"))
-    if not aciklama:
-        flash("Teklif açıklaması boş bırakılamaz.", "hata")
+    if not aciklama or len(aciklama) > 500:  # schema.sql: NVARCHAR(500)
+        flash("Teklif açıklaması boş bırakılamaz ve en fazla 500 karakter olabilir.", "hata")
         session["teklif_taslak"] = taslak
         return redirect(url_for("teknisyen_talepler"))
     return _teknisyen_gecisi(
