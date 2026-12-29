@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block icerik %}
+<h1>Teknik Servis ve Tamir Takip Sistemi</h1>
+<p>Kimlik doğrulama kapsam dışıdır (vize Kapsam tablosu). Rolünüzü ve kim olduğunuzu seçin.</p>
+{% for rol, (rol_adi, _) in roller.items() %}
+<div class="kart">
+  <h3>{{ rol_adi }}</h3>
+  {% for kisi in listeler[rol] %}
+    <a href="{{ url_for('kullanici_sec', rol=rol, kid=kisi.id) }}"><button type="button">{{ kisi.ad }} {{ kisi.soyad }}</button></a>
+  {% else %}
+    <p>Kayıt yok.</p>
+  {% endfor %}
+</div>
+{% endfor %}
+{% endblock %}

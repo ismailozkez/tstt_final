@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>TSTT · Teknik Servis ve Tamir Takip</title>
+<style>
+  body { font-family: Segoe UI, Arial, sans-serif; margin: 0; background: #f5f4f0; color: #1d2433; }
+  header { background: #24324d; color: #fff; padding: 12px 28px; display: flex; align-items: center; gap: 24px; }
+  header a { color: #fff; text-decoration: none; }
+  header .bosluk { flex: 1; }
+  main { max-width: 1050px; margin: 24px auto; padding: 0 20px; }
+  .kart { background: #fff; border: 1px solid #ddd8cb; border-radius: 10px; padding: 18px 22px; margin-bottom: 18px; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: left; padding: 8px; border-bottom: 1px solid #e6e2d8; font-size: 14px; }
+  th { background: #efece4; }
+  .mesaj { padding: 10px 14px; border-radius: 8px; margin-bottom: 14px; }
+  .mesaj.basari { background: #e3f3e6; border: 1px solid #9ccfa6; }
+  .mesaj.hata { background: #fbe4e1; border: 1px solid #e3a49b; }
+  .etiket { background: #efece4; border-radius: 10px; padding: 2px 8px; font-size: 12px; }
+  label { display: block; margin: 8px 0 4px; font-size: 14px; }
+  input, select, textarea { padding: 6px; font-size: 14px; min-width: 260px; }
+  button { background: #2c6bd6; color: #fff; border: 0; border-radius: 6px; padding: 7px 14px; cursor: pointer; margin-top: 10px; }
+  button.ikincil { background: #6b7280; }
+  button.kirmizi { background: #b42318; }
+  form.satir { display: inline; }
+  .tarih { white-space: nowrap; }
+</style>
+</head>
+<body>
+<header>
+  <a href="{{ url_for('ana_sayfa') if kullanici else url_for('giris') }}"><b>TSTT</b></a>
+  {% if kullanici %}
+    {% if kullanici.rol == 'musteri' %}
+      <a href="{{ url_for('musteri_talepler') }}">Taleplerim</a>
+      <a href="{{ url_for('musteri_cihazlar') }}">Cihazlarım</a>
+    {% elif kullanici.rol == 'teknisyen' %}
+      <a href="{{ url_for('teknisyen_talepler') }}">Bana atanan talepler</a>
+    {% elif kullanici.rol == 'gorevli' %}
+      <a href="{{ url_for('gorevli_talepler') }}">Atama ve teslim</a>
+      <a href="{{ url_for('gorevli_rapor_acik') }}">Rapor: teknisyenin açık talepleri</a>
+      <a href="{{ url_for('gorevli_rapor_teklif') }}">Rapor: karar bekleyen teklifler</a>
+    {% endif %}
+    <span class="bosluk"></span>
+    <span>{{ kullanici.ad }} {{ kullanici.soyad }} · {{ kullanici.rol_adi }}</span>
+    <a href="{{ url_for('cikis') }}">Çıkış</a>
+  {% endif %}
+</header>
+<main>
+  {% for kategori, mesaj in get_flashed_messages(with_categories=true) %}
+    <div class="mesaj {{ kategori }}">{{ mesaj }}</div>
+  {% endfor %}
+  {% block icerik %}{% endblock %}
+</main>
+</body>
+</html>

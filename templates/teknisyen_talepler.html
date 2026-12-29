@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% from "_tarih.html" import tarih %}
+{% block icerik %}
+<h1>Bana atanan talepler</h1>
+<div class="kart">
+  <table>
+    <tr><th>#</th><th>Müşteri</th><th>Cihaz</th><th>Arıza</th><th>Durum</th><th>Açılış</th><th>İşlem</th></tr>
+    {% for t in talepler %}
+    <tr>
+      <td>{{ t.id }}</td>
+      <td>{{ t.musteri }}</td>
+      <td>{{ t.marka }} {{ t.model }}<br><small>{{ t.tur }} · {{ t.seri_no }}</small></td>
+      <td>{{ t.ariza_aciklamasi }}</td>
+      <td><span class="etiket">{{ t.durum }}</span></td>
+      <td>{{ tarih(t.acilis_tarihi) }}</td>
+      <td>
+        {% if t.durum == 'ATANDI' %}
+          <form class="satir" method="post" action="{{ url_for('teknisyen_incele', talep_id=t.id) }}">
+            <button>İncelemeye al (FR-04)</button>
+          </form>
+        {% elif t.durum == 'INCELEMEDE' %}
+          <form method="post" action="{{ url_for('teknisyen_teklif', talep_id=t.id) }}">
+            {% set tk = taslak if taslak.talep_id == t.id else {} %}
+            <label>Tutar (TL)</label><input name="teklif_tutari" style="min-width:120px" value="{{ tk.tutar or '' }}">
+            <label>Açıklama</label><input name="teklif_aciklamasi" value="{{ tk.aciklama or '' }}">
+            <br><button>Teklif hazırla (FR-05)</button>
+          </form>
+        {% elif t.durum == 'ONARIMDA' %}
+          <form class="satir" method="post" action="{{ url_for('teknisyen_onarildi', talep_id=t.id) }}">
+            <button>Onarımı tamamla (FR-07)</button>
+          </form>
+        {% elif t.teklif_durumu %}
+          {{ '%.2f'|format(t.teklif_tutari) }} TL · <span class="etiket">{{ t.teklif_durumu }}</span>
+        {% else %}—{% endif %}
+      </td>
+    </tr>
+    {% else %}<tr><td colspan="7">Size atanmış talep yok.</td></tr>{% endfor %}
+  </table>
+</div>
+{% endblock %}

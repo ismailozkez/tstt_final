@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block icerik %}
+<h1>Cihazlarım</h1>
+<div class="kart">
+  <h3>Yeni cihaz kaydet (FR-01)</h3>
+  <form method="post">
+    <label>Tür</label>
+    <select name="tur">{% for t in turler %}<option {% if taslak.tur == t %}selected{% endif %}>{{ t }}</option>{% endfor %}</select>
+    <label>Marka</label><input name="marka" value="{{ taslak.marka or '' }}">
+    <label>Model</label><input name="model" value="{{ taslak.model or '' }}">
+    <label>Seri numarası</label><input name="seri_no" value="{{ taslak.seri_no or '' }}">
+    <br><button>Kaydet</button>
+  </form>
+</div>
+<div class="kart">
+  <h3>Kayıtlı cihazlarım ({{ cihazlar|length }})</h3>
+  <table>
+    <tr><th>#</th><th>Tür</th><th>Marka</th><th>Model</th><th>Seri no</th></tr>
+    {% for c in cihazlar %}
+    <tr><td>{{ c.id }}</td><td>{{ c.tur }}</td><td>{{ c.marka }}</td><td>{{ c.model }}</td><td>{{ c.seri_no }}</td></tr>
+    {% else %}<tr><td colspan="5">Kayıtlı cihaz yok.</td></tr>{% endfor %}
+  </table>
+</div>
+{% endblock %}

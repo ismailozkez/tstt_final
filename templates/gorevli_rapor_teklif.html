@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block icerik %}
+<h1>Karar bekleyen teklifler (FR-10)</h1>
+<div class="kart">
+  <h3>Sonuç: {{ satirlar|length }} teklif</h3>
+  <table>
+    <tr><th>Talep no</th><th>Müşteri</th><th>Telefon</th><th>Cihaz</th><th>Teknisyen</th><th>Tutar</th><th>Açıklama</th></tr>
+    {% for r in satirlar %}
+    <tr><td>{{ r.talep_no }}</td><td>{{ r.musteri }}</td><td>{{ r.telefon }}</td><td>{{ r.cihaz }}</td>
+        <td>{{ r.teknisyen }}</td><td>{{ '%.2f'|format(r.teklif_tutari) }} TL</td><td>{{ r.teklif_aciklamasi }}</td></tr>
+    {% else %}<tr><td colspan="7">Karar bekleyen teklif yok.</td></tr>{% endfor %}
+  </table>
+</div>
+{% endblock %}

@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% from "_tarih.html" import tarih %}
+{% block icerik %}
+<h1>Atama ve teslim</h1>
+{% if yogunlar %}
+<div class="mesaj hata">
+  <strong>⚠ İş yükü uyarısı (FR-11):</strong>
+  {% for tk in yogunlar %}{{ tk.ad }} {{ tk.soyad }} ({{ tk.acik_sayisi }} açık talep){% if not loop.last %}, {% endif %}{% endfor %}
+  eşiğe ulaştı (eşik: {{ esik }} açık talep).
+</div>
+{% endif %}
+<div class="kart">
+  <h3>Teknisyen iş yükü</h3>
+  <table>
+    <tr><th>Teknisyen</th><th>Açık talep sayısı</th><th>Uyarı</th></tr>
+    {% for tk in teknisyenler %}
+    <tr><td>{{ tk.ad }} {{ tk.soyad }}</td><td>{{ tk.acik_sayisi }}</td>
+        <td>{% if tk.yogun %}<span class="etiket" style="background:#f8d7da;color:#842029">⚠ Yoğun</span>{% endif %}</td></tr>
+    {% endfor %}
+  </table>
+  <p><small>Açık talep: durumu TESLIM_EDILDI ve KAPANDI dışında olan talep. Eşik: {{ esik }}.</small></p>
+</div>
+<div class="kart">
+  <h3>ACIK talepler: teknisyene ata (FR-03)</h3>
+  <p><small>Atamadan önce teknisyenlerin iş yükünü görmek için:
+    <a href="{{ url_for('gorevli_rapor_acik') }}">teknisyenin açık talepleri</a> («extend», FR-09)</small></p>
+  <table>
+    <tr><th>#</th><th>Müşteri</th><th>Cihaz</th><th>Arıza</th><th>Açılış</th><th>Teknisyen ata</th></tr>
+    {% for t in acik %}
+    <tr>
+      <td>{{ t.id }}</td><td>{{ t.musteri }}</td>
+      <td>{{ t.marka }} {{ t.model }}<br><small>{{ t.seri_no }}</small></td>
+      <td>{{ t.ariza_aciklamasi }}</td><td>{{ tarih(t.acilis_tarihi) }}</td>
+      <td>
+        <form class="satir" method="post" action="{{ url_for('gorevli_ata', talep_id=t.id) }}">
+          <select name="teknisyen_id" style="min-width:160px">
+            {% for tk in teknisyenler %}<option value="{{ tk.id }}">{{ tk.ad }} {{ tk.soyad }} ({{ tk.acik_sayisi }} açık{% if tk.yogun %} · ⚠ yoğun{% endif %})</option>{% endfor %}
+          </select>
+          <button>Ata</button>
+        </form>
+      </td>
+    </tr>
+    {% else %}<tr><td colspan="6">ACIK talep yok.</td></tr>{% endfor %}
+  </table>
+</div>
+<div class="kart">
+  <h3>ONARILDI talepler: teslimi kaydet (FR-08)</h3>
+  <table>
+    <tr><th>#</th><th>Müşteri</th><th>Cihaz</th><th>Teknisyen</th><th>Açılış</th><th>Teslim</th></tr>
+    {% for t in onarilan %}
+    <tr>
+      <td>{{ t.id }}</td><td>{{ t.musteri }}</td>
+      <td>{{ t.marka }} {{ t.model }}<br><small>{{ t.seri_no }}</small></td>
+      <td>{{ t.teknisyen }}</td><td>{{ tarih(t.acilis_tarihi) }}</td>
+      <td>
+        <form class="satir" method="post" action="{{ url_for('gorevli_teslim', talep_id=t.id) }}">
+          <button>Teslimi kaydet</button>
+        </form>
+      </td>
+    </tr>
+    {% else %}<tr><td colspan="6">Teslim bekleyen talep yok.</td></tr>{% endfor %}
+  </table>
+</div>
+{% endblock %}

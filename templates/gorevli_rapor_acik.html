@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% from "_tarih.html" import tarih %}
+{% block icerik %}
+<h1>Teknisyenin açık talepleri (FR-09)</h1>
+<div class="kart">
+  <form method="get">
+    <label>Teknisyen</label>
+    <select name="teknisyen_id">
+      {% for tk in teknisyenler %}<option value="{{ tk.id }}" {% if tk.id == secili %}selected{% endif %}>{{ tk.ad }} {{ tk.soyad }}</option>{% endfor %}
+    </select>
+    <button>Listele</button>
+  </form>
+  <p><small>Açık talep: durumu TESLIM_EDILDI ve KAPANDI dışında olan talep.</small></p>
+</div>
+{% if secili %}
+<div class="kart">
+  <h3>Sonuç: {{ satirlar|length }} talep</h3>
+  <table>
+    <tr><th>Talep no</th><th>Durum</th><th>Müşteri</th><th>Cihaz</th><th>Arıza</th><th>Açılış</th></tr>
+    {% for r in satirlar %}
+    <tr><td>{{ r.talep_no }}</td><td><span class="etiket">{{ r.durum }}</span></td><td>{{ r.musteri }}</td>
+        <td>{{ r.cihaz }}</td><td>{{ r.ariza_aciklamasi }}</td><td>{{ tarih(r.acilis_tarihi) }}</td></tr>
+    {% else %}<tr><td colspan="6">Bu teknisyenin açık talebi yok.</td></tr>{% endfor %}
+  </table>
+</div>
+{% endif %}
+{% endblock %}

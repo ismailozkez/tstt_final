@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% from "_tarih.html" import tarih %}
+{% block icerik %}
+<h1>Taleplerim</h1>
+<div class="kart">
+  <h3>Servis talebi aç (FR-02)</h3>
+  {% if cihazlar %}
+  <form method="post">
+    <label>Cihaz (kayıtlı cihazlarınız)</label>
+    <select name="cihaz_id">
+      {% for c in cihazlar %}<option value="{{ c.id }}">{{ c.marka }} {{ c.model }} · {{ c.seri_no }}</option>{% endfor %}
+    </select>
+    <label>Arıza açıklaması</label>
+    <textarea name="ariza_aciklamasi" rows="3" cols="60"></textarea>
+    <br><button>Talep aç</button>
+  </form>
+  {% else %}
+  <p>Talep açmak için önce <a href="{{ url_for('musteri_cihazlar') }}">bir cihaz kaydedin</a>.</p>
+  {% endif %}
+</div>
+<div class="kart">
+  <h3>Talepler ve teklifler (FR-06)</h3>
+  <table>
+    <tr><th>#</th><th>Cihaz</th><th>Arıza</th><th>Durum</th><th>Açılış</th><th>Teklif</th><th>Karar</th></tr>
+    {% for t in talepler %}
+    <tr>
+      <td>{{ t.id }}</td>
+      <td>{{ t.marka }} {{ t.model }}<br><small>{{ t.seri_no }}</small></td>
+      <td>{{ t.ariza_aciklamasi }}</td>
+      <td><span class="etiket">{{ t.durum }}</span></td>
+      <td>{{ tarih(t.acilis_tarihi) }}</td>
+      <td>
+        {% if t.teklif_durumu %}
+          <b>{{ '%.2f'|format(t.teklif_tutari) }} TL</b><br>{{ t.teklif_aciklamasi }}<br>
+          <span class="etiket">{{ t.teklif_durumu }}</span>
+        {% else %}—{% endif %}
+      </td>
+      <td>
+        {% if t.durum == 'TEKLIF_BEKLIYOR' and t.teklif_durumu == 'BEKLIYOR' %}
+          <form class="satir" method="post" action="{{ url_for('musteri_teklif_karari', talep_id=t.id) }}">
+            <button name="karar" value="KABUL">Kabul et</button>
+            <button name="karar" value="RED" class="kirmizi">Reddet</button>
+          </form>
+        {% elif t.karar_tarihi %}{{ tarih(t.karar_tarihi) }}{% else %}—{% endif %}
+      </td>
+    </tr>
+    {% else %}<tr><td colspan="7">Talep yok.</td></tr>{% endfor %}
+  </table>
+</div>
+{% endblock %}
